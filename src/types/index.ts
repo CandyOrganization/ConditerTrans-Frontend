@@ -210,7 +210,7 @@ export interface CreateEmployeeDto {
   phone: string;
   employeeNumber: string;
   email: string;
-  userRole?: UserRole;
+  role?: UserRole;
 }
 
 export interface TokensResponse {

@@ -22,7 +22,7 @@ const EMPTY_FORM: CreateEmployeeDto = {
   phone: '',
   employeeNumber: '',
   email: '',
-  userRole: 'Coordinator',
+  role: 'Coordinator',
 };
 
 interface CreateEmployeeModalProps {
@@ -50,7 +50,7 @@ export function CreateEmployeeModal({
     if (isOpen) {
       setForm({
         ...EMPTY_FORM,
-        userRole: defaultUserRole,
+        role: defaultUserRole,
       });
       setSubmitting(false);
       setError('');
@@ -142,8 +142,8 @@ export function CreateEmployeeModal({
                 <FieldLabel>Роль *</FieldLabel>
                 <View style={styles.pickerWrap}>
                   <Picker
-                    selectedValue={form.userRole}
-                    onValueChange={(value) => update('userRole', value as UserRole)}
+                    selectedValue={form.role}
+                    onValueChange={(value) => update('role', value as UserRole)}
                   >
                     {allowedRoles.includes('Coordinator') ? (
                       <Picker.Item label="Логист-координатор" value="Coordinator" />

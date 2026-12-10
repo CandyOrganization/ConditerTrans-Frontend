@@ -40,8 +40,8 @@ export async function inviteEmployee(
     email: dto.email,
   };
 
-  if (!options?.omitRole && dto.userRole) {
-    body.userRole = dto.userRole;
+  if (!options?.omitRole && dto.role) {
+    body.role = dto.role;
   }
 
   return apiRequest<{ inviteId: string }>('/users/admin-invite', {

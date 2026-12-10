@@ -228,9 +228,11 @@ function formatVolume(volume: number): string {
 
 function formatLinesSummary(cargo: CargoItem): string {
 
-  if (cargo.orderLines.length > 0) {
+  const orderLines = cargo.orderLines ?? [];
 
-    return cargo.orderLines
+  if (orderLines.length > 0) {
+
+    return orderLines
 
       .map((line) => `${line.productName} (${line.formattedQuantity})`)
 

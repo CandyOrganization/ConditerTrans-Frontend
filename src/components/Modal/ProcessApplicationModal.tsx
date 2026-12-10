@@ -210,7 +210,11 @@ export function ProcessApplicationModal({
                   {vehicles.map((vehicle) => (
                     <Picker.Item
                       key={vehicle.id}
-                      label={`${vehicle.displayName} · ${vehicle.capacity} т`}
+                      label={
+                        vehicle.capacity != null
+                          ? `${vehicle.displayName} · ${vehicle.capacity} т`
+                          : vehicle.displayName
+                      }
                       value={vehicle.id}
                     />
                   ))}
