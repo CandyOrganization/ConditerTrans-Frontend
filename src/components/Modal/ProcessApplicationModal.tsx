@@ -122,7 +122,11 @@ export function ProcessApplicationModal({
     if (!application || !driverId || !transportVehicleId) return;
     const selectedDriver = drivers.find((driver) => driver.id === driverId);
     if (selectedDriver?.status !== 'free') {
-      setDriversError('Выбранный водитель занят на другом рейсе');
+      setDriversError(
+        selectedDriver?.status === 'unknown'
+          ? 'Статус водителя неизвестен — сервис доставки не отвечает'
+          : 'Выбранный водитель занят на другом рейсе',
+      );
       return;
     }
     setSubmitting(true);
@@ -170,7 +174,9 @@ export function ProcessApplicationModal({
               {driversError ? <Text style={styles.errorText}>{driversError}</Text> : null}
               {!loadingDrivers && drivers.length > 0 && !drivers.some((d) => d.status === 'free') ? (
                 <Text style={styles.hintText}>
-                  Все водители сейчас на рейсе. Дождитесь завершения или снимите назначение в БД.
+                  {drivers.some((d) => d.status === 'unknown')
+                    ? 'Статус водителей недоступен: нет данных от сервиса доставки. Назначить можно только свободного водителя.'
+                    : 'Все водители сейчас на рейсе. Дождитесь завершения или снимите назначение в БД.'}
                 </Text>
               ) : null}
               <View style={styles.pickerWrap}>

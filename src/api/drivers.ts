@@ -1,4 +1,4 @@
-import type { Driver } from '../types';
+import type { Driver, DriverStatus } from '../types';
 import { apiRequest } from './client';
 
 interface DriverListItemResponse {
@@ -7,7 +7,7 @@ interface DriverListItemResponse {
   fullName: string;
   phone: string;
   employeeNumber: string;
-  isAvailable: boolean;
+  isAvailable: boolean | null;
 }
 
 type DriverListItemRaw = DriverListItemResponse & {
@@ -16,12 +16,13 @@ type DriverListItemRaw = DriverListItemResponse & {
   FullName?: string;
   Phone?: string;
   EmployeeNumber?: string;
-  IsAvailable?: boolean;
+  IsAvailable?: boolean | null;
 };
 
 function mapDriver(item: DriverListItemRaw): Driver {
   const rawAvailable = item.isAvailable ?? item.IsAvailable;
-  const isAvailable = rawAvailable !== undefined ? rawAvailable : true;
+  const status: DriverStatus =
+    rawAvailable === true ? 'free' : rawAvailable === false ? 'busy' : 'unknown';
 
   return {
     id: item.id ?? item.Id ?? '',
@@ -29,12 +30,17 @@ function mapDriver(item: DriverListItemRaw): Driver {
     name: item.fullName ?? item.FullName ?? '—',
     phone: item.phone ?? item.Phone ?? '',
     employeeNumber: item.employeeNumber ?? item.EmployeeNumber,
-    status: isAvailable ? 'free' : 'busy',
+    status,
   };
 }
 
 export function formatDriverLabel(driver: Driver): string {
-  const statusLabel = driver.status === 'free' ? 'свободен' : 'занят на рейсе';
+  const statusLabel =
+    driver.status === 'free'
+      ? 'свободен'
+      : driver.status === 'busy'
+        ? 'занят на рейсе'
+        : 'нет данных';
   const number = driver.employeeNumber ? ` · ${driver.employeeNumber}` : '';
   return `${driver.name}${number} — ${statusLabel}`;
 }

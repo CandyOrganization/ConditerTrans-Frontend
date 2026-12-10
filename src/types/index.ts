@@ -184,7 +184,8 @@ export interface UserAccountInfo {
   email: string;
   role: UserRole;
   isAdmin: boolean;
-  employeeId: string;
+  /** null, если к аккаунту не привязан сотрудник (см. Contracts/Responses/UserResponse.cs) */
+  employeeId: string | null;
 }
 
 /** Ответ `GET /users/me` и элемент `GET /users/employees` */
@@ -199,7 +200,7 @@ export interface CurrentUser {
   email: string;
   userRole: UserRole;
   isAdmin: boolean;
-  employeeId: string;
+  employeeId: string | null;
   employee?: EmployeeInfo | null;
 }
 
@@ -278,7 +279,8 @@ export interface PaginatedTrips {
   totalPages: number;
 }
 
-export type DriverStatus = 'free' | 'busy';
+/** unknown — сервис доставки не ответил, статус водителя недоступен */
+export type DriverStatus = 'free' | 'busy' | 'unknown';
 
 export interface Driver {
   id: string;
