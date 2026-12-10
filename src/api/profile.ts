@@ -1,36 +1,23 @@
-import type { ChangePasswordDto, UpdateProfileDto, UserProfile } from '../types';
+import type {
+  ChangePasswordDto,
+  UpdateProfileDto,
+  UserProfile,
+  UserWithEmployeeResponse,
+} from '../types';
 import { apiRequest } from './client';
-
-interface EmployeeApiResponse {
-  name: string;
-  surname: string;
-  patronymic?: string | null;
-  phone: string;
-  employeeNumber: string;
-  companyId: string;
-  createdAt: string;
-}
-
-interface UserMeApiResponse {
-  id: string;
-  email: string;
-  userRole: string;
-  isAdmin: boolean;
-  employeeId: string;
-  employee: EmployeeApiResponse | null;
-}
 
 const USER_ROLE_LABELS: Record<string, string> = {
   Manager: 'Менеджер',
   Dispatcher: 'Диспетчер производства',
   Coordinator: 'Координатор',
+  Driver: 'Водитель',
 };
 
-function formatRole(userRole: string, isAdmin: boolean): string {
+function formatRole(role: string, isAdmin: boolean): string {
   if (isAdmin) {
     return 'Администратор';
   }
-  return USER_ROLE_LABELS[userRole] ?? userRole;
+  return USER_ROLE_LABELS[role] ?? role;
 }
 
 function formatRegistrationDate(isoDate: string): string {
@@ -41,7 +28,8 @@ function formatRegistrationDate(isoDate: string): string {
   return date.toLocaleDateString('ru-RU');
 }
 
-function mapUserMeToProfile(data: UserMeApiResponse): UserProfile {
+function mapUserMeToProfile(data: UserWithEmployeeResponse): UserProfile {
+  const { user } = data;
   const employee = data.employee;
 
   if (!employee) {
@@ -49,10 +37,10 @@ function mapUserMeToProfile(data: UserMeApiResponse): UserProfile {
       firstName: '—',
       lastName: '—',
       middleName: '',
-      role: formatRole(data.userRole, data.isAdmin),
+      role: formatRole(user.role, user.isAdmin),
       personnelNumber: '—',
       phone: '—',
-      email: data.email,
+      email: user.email,
       registrationDate: '—',
     };
   }
@@ -61,21 +49,21 @@ function mapUserMeToProfile(data: UserMeApiResponse): UserProfile {
     firstName: employee.name,
     lastName: employee.surname,
     middleName: employee.patronymic ?? '',
-    role: formatRole(data.userRole, data.isAdmin),
+    role: formatRole(user.role, user.isAdmin),
     personnelNumber: employee.employeeNumber,
     phone: employee.phone,
-    email: data.email,
+    email: user.email,
     registrationDate: formatRegistrationDate(employee.createdAt),
   };
 }
 
 export async function fetchUserProfile(): Promise<UserProfile> {
-  const data = await apiRequest<UserMeApiResponse>('/users/me');
+  const data = await apiRequest<UserWithEmployeeResponse>('/users/me');
   return mapUserMeToProfile(data);
 }
 
 export async function updateUserProfile(dto: UpdateProfileDto): Promise<UserProfile> {
-  const data = await apiRequest<UserMeApiResponse>('/users/me', {
+  const data = await apiRequest<UserWithEmployeeResponse>('/users/me', {
     method: 'PUT',
     body: JSON.stringify({
       lastName: dto.lastName,

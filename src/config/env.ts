@@ -24,7 +24,8 @@ export const env = {
     process.env.EXPO_PUBLIC_APP_ENV ??
     (__DEV__ ? 'development' : 'production'),
 
-  /** ConditerTrans Backend API (auth, users, orders…) */
+  /** Gateway — единственная точка входа в сервисы (auth, users, orders…).
+   *  Пути пишем с `/api`: gateway снимает префикс и проксирует в сервис. */
   apiUrl: trimTrailingSlash(
     process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080/api',
   ),

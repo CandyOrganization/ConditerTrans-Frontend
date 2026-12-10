@@ -1,12 +1,30 @@
-import type { CreateEmployeeDto, CurrentUser, UserRole } from '../types';
+import type {
+  CreateEmployeeDto,
+  CurrentUser,
+  UserRole,
+  UserWithEmployeeResponse,
+} from '../types';
 import { apiRequest } from './client';
 
+function toCurrentUser(data: UserWithEmployeeResponse): CurrentUser {
+  return {
+    id: data.user.id,
+    email: data.user.email,
+    userRole: data.user.role,
+    isAdmin: data.user.isAdmin,
+    employeeId: data.user.employeeId,
+    employee: data.employee ?? null,
+  };
+}
+
 export async function fetchCurrentUser(): Promise<CurrentUser> {
-  return apiRequest<CurrentUser>('/users/me');
+  const data = await apiRequest<UserWithEmployeeResponse>('/users/me');
+  return toCurrentUser(data);
 }
 
 export async function fetchCompanyEmployees(): Promise<CurrentUser[]> {
-  return apiRequest<CurrentUser[]>('/users/employees');
+  const items = await apiRequest<UserWithEmployeeResponse[]>('/users/employees');
+  return (items ?? []).map(toCurrentUser);
 }
 
 export async function inviteEmployee(

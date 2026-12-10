@@ -178,6 +178,22 @@ export interface EmployeeInfo {
   createdAt: string;
 }
 
+/** Учётная запись пользователя в ответах user-service (пароль живёт в auth-service) */
+export interface UserAccountInfo {
+  id: string;
+  email: string;
+  role: UserRole;
+  isAdmin: boolean;
+  employeeId: string;
+}
+
+/** Ответ `GET /users/me` и элемент `GET /users/employees` */
+export interface UserWithEmployeeResponse {
+  user: UserAccountInfo;
+  employee: EmployeeInfo | null;
+}
+
+/** Модель пользователя внутри приложения, собирается из UserWithEmployeeResponse */
 export interface CurrentUser {
   id: string;
   email: string;
